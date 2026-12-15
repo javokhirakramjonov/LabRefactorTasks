@@ -2,11 +2,15 @@ package ex2;
 
 import org.junit.Test;
 
-import java.io.*;
-import java.util.*;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Properties;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class ConfigurationTest{
 
@@ -20,8 +24,7 @@ public class ConfigurationTest{
 		try {
 			props.load(input);
 		} catch (ConfigurationException e) {
-			assertTrue(false);
-			return;
+			fail("load() should accept valid configuration: " + e.getMessage());
 		}
 
 		assertEquals(props.interval, 10);
@@ -57,7 +60,7 @@ public class ConfigurationTest{
 		assertTrue(failed);
 	}
 	private Properties loadInput(String data) throws IOException {
-		InputStream is = new StringBufferInputStream(data);
+		InputStream is = new ByteArrayInputStream(data.getBytes(StandardCharsets.UTF_8));
 
 		Properties input = new Properties();
 		input.load(is);
