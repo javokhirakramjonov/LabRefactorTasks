@@ -10,43 +10,33 @@ public class Configuration {
 	public int departure;
 
 	public void load(Properties props) throws ConfigurationException {
-		String valueString;
-		int value;
+		interval = readPositiveInt(props, "interval", "monitor interval", "monitor interval > 0");
 
-		valueString = props.getProperty("interval");
-		if (valueString == null) {
-			throw new ConfigurationException("monitor interval");
-		}
-		value = Integer.parseInt(valueString);
-		if (value <= 0) {
-			throw new ConfigurationException("monitor interval > 0");
-		}
-		interval = value;
+		duration = readPositiveInt(props, "duration", "duration", "duration > 0");
+		requireMultipleOf(duration, interval, "duration % interval");
 
-		valueString = props.getProperty("duration");
+		departure = readPositiveInt(props, "departure", "departure offset", "departure > 0");
+		requireMultipleOf(departure, interval, "departure % interval");
+	}
+
+	private int readPositiveInt(Properties props, String key,
+			String missingMessage, String positiveMessage)
+			throws ConfigurationException {
+		String valueString = props.getProperty(key);
 		if (valueString == null) {
-			throw new ConfigurationException("duration");
+			throw new ConfigurationException(missingMessage);
 		}
-		value = Integer.parseInt(valueString);
+		int value = Integer.parseInt(valueString);
 		if (value <= 0) {
-			throw new ConfigurationException("duration > 0");
+			throw new ConfigurationException(positiveMessage);
 		}
+		return value;
+	}
+
+	private void requireMultipleOf(int value, int interval, String message)
+			throws ConfigurationException {
 		if ((value % interval) != 0) {
-			throw new ConfigurationException("duration % interval");
+			throw new ConfigurationException(message);
 		}
-		duration = value;
-
-		valueString = props.getProperty("departure");
-		if (valueString == null) {
-			throw new ConfigurationException("departure offset");
-		}
-		value = Integer.parseInt(valueString);
-		if (value <= 0) {
-			throw new ConfigurationException("departure > 0");
-		}
-		if ((value % interval) != 0) {
-			throw new ConfigurationException("departure % interval");
-		}
-		departure = value;
 	}
 }
