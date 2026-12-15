@@ -1,28 +1,39 @@
 package ex6;
 
 public class TicTacToe {
-	public StringBuffer board;
+	private static final int BOARD_SIZE = 9;
+
+	private static final char EMPTY = '-';
+
+	private static final int[][] WINNING_LINES = {
+			{ 0, 1, 2 }, { 3, 4, 5 }, { 6, 7, 8 }, // rows
+			{ 0, 3, 6 }, { 1, 4, 7 }, { 2, 5, 8 }, // columns
+			{ 0, 4, 8 }, { 2, 4, 6 }, // diagonals
+	};
+
+	private final String board;
 
 	public TicTacToe(String s) {
-		board = new StringBuffer(s);
+		this.board = s;
 	}
 
 	public TicTacToe(String s, int position, char player) {
-		board = new StringBuffer(s);
-		board.setCharAt(position, player);
+		StringBuilder next = new StringBuilder(s);
+		next.setCharAt(position, player);
+		this.board = next.toString();
 	}
 
 	public int suggestMove(char player) {
-		for (int i = 0; i < 9; i++) {
-			if (board.charAt(i) == '-') {
+		for (int i = 0; i < BOARD_SIZE; i++) {
+			if (board.charAt(i) == EMPTY) {
 				TicTacToe game = makeMove(i, player);
 				if (game.winner() == player)
 					return i;
 			}
 		}
 
-		for (int i = 0; i < 9; i++) {
-			if (board.charAt(i) == '-')
+		for (int i = 0; i < BOARD_SIZE; i++) {
+			if (board.charAt(i) == EMPTY)
 				return i;
 		}
 
@@ -30,35 +41,22 @@ public class TicTacToe {
 	}
 
 	public TicTacToe makeMove(int i, char player) {
-		return new TicTacToe(board.toString(), i, player);
+		return new TicTacToe(board, i, player);
 	}
 
 	public char winner() {
-		// check for horizontal winner
-		for (int i = 0; i < 9; i += 3) {
-			if (board.charAt(i) != '-'
-					&& board.charAt(i + 1) == board.charAt(i)
-					&& board.charAt(i + 2) == board.charAt(i))
-				return board.charAt(i);
+		for (int[] line : WINNING_LINES) {
+			char w = lineWinner(line[0], line[1], line[2]);
+			if (w != EMPTY)
+				return w;
 		}
+		return EMPTY;
+	}
 
-		// check for vertical winner
-		for (int i = 0; i < 3; ++i) {
-			if (board.charAt(i) != '-'
-					&& board.charAt(i + 3) == board.charAt(i)
-					&& board.charAt(i + 6) == board.charAt(i))
-				return board.charAt(i);
-		}
-
-		// check for diagonal winner
-		if (board.charAt(0) != '-' && board.charAt(4) == board.charAt(0)
-				&& board.charAt(8) == board.charAt(0))
-			return board.charAt(0);
-		if (board.charAt(2) != '-' && board.charAt(4) == board.charAt(2)
-				&& board.charAt(6) == board.charAt(2))
-			return board.charAt(2);
-
-		// no winner yet
-		return '-';
+	private char lineWinner(int a, int b, int c) {
+		char first = board.charAt(a);
+		if (first != EMPTY && board.charAt(b) == first && board.charAt(c) == first)
+			return first;
+		return EMPTY;
 	}
 }
