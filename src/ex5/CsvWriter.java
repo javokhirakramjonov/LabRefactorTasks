@@ -1,44 +1,50 @@
 package ex5;
 
+import java.io.IOException;
+import java.io.Writer;
+
 public class CsvWriter {
-	public CsvWriter() {
+	private final Writer out;
+
+	public CsvWriter(Writer out) {
+		this.out = out;
 	}
 
-	public void write(String[][] lines) {
-		for (int i = 0; i < lines.length; i++)
-			writeLine(lines[i]);
+	public void write(String[][] lines) throws IOException {
+		for (String[] line : lines)
+			writeLine(line);
 	}
 
-	private void writeLine(String[] fields) {
-		if (fields.length == 0)
-			System.out.println();
-		else {
-			writeField(fields[0]);
-
-			for (int i = 1; i < fields.length; i++) {
-				System.out.print(",");
-				writeField(fields[i]);
-			}
-			System.out.println();
+	private void writeLine(String[] fields) throws IOException {
+		if (fields.length == 0) {
+			out.write("\n");
+			return;
 		}
+
+		writeField(fields[0]);
+		for (int i = 1; i < fields.length; i++) {
+			out.write(",");
+			writeField(fields[i]);
+		}
+		out.write("\n");
 	}
 
-	private void writeField(String field) {
+	private void writeField(String field) throws IOException {
 		if (field.indexOf(',') != -1 || field.indexOf('\"') != -1)
 			writeQuoted(field);
 		else
-			System.out.print(field);
+			out.write(field);
 	}
 
-	private void writeQuoted(String field) {
-		System.out.print('\"');
+	private void writeQuoted(String field) throws IOException {
+		out.write('\"');
 		for (int i = 0; i < field.length(); i++) {
 			char c = field.charAt(i);
 			if (c == '\"')
-				System.out.print("\"\"");
+				out.write("\"\"");
 			else
-				System.out.print(c);
+				out.write(c);
 		}
-		System.out.print('\"');
+		out.write('\"');
 	}
 }
